@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f3d5e" />
+<title>Trợ lý Một Cửa - Phường Cao Lãnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #0f3d5e;
+    --navy-soft: #dbe7f0;
+    --gold: #c8962e;
+    --bg: #eef1f4;
+    --chat-bg: #f6f8fa;
+    --text: #1b2733;
+    --muted: #5d6b79;
+    --line: #dde3e9;
+    --bot-bubble: #ffffff;
+    --card: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --navy: #12486f;
+      --navy-soft: #1c3347;
+      --gold: #e0b04f;
+      --bg: #0b1218;
+      --chat-bg: #101a22;
+      --text: #e6edf3;
+      --muted: #94a3b0;
+      --line: #223240;
+      --bot-bubble: #182733;
+      --card: #14212b;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex; justify-content: center; align-items: center;
+    -webkit-text-size-adjust: 100%;
+    overflow: hidden;
+  }
+  .app {
+    width: 100%; max-width: 520px;
+    height: 100vh; height: 100dvh;
+    background: var(--card);
+    display: flex; flex-direction: column;
+  }
+  @media (min-width: 600px) {
+    .app { height: min(92dvh, 800px); border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgba(10,30,50,.18); }
+  }
+
+  /* Header */
+  .header {
+    flex: 0 0 auto;
+    background: var(--navy); color: #fff;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .avatar {
+    width: 40px; height: 40px; flex: 0 0 auto;
+    background: #fff; color: var(--navy);
+    border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .avatar svg { width: 22px; height: 22px; }
+  .header h1 { font-size: 15px; font-weight: 600; line-height: 1.25; }
+  .status { font-size: 12px; color: #c5d8e6; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; display: inline-block; }
+
+  /* Messages */
+  .messages {
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    background: var(--chat-bg);
+    padding: 14px 12px;
+    display: flex; flex-direction: column; gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .msg { max-width: 86%; display: flex; flex-direction: column; }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .bubble {
+    padding: 10px 13px; font-size: 15px; line-height: 1.5;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .msg.bot .bubble {
+    background: var(--bot-bubble); color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 4px 16px 16px 16px;
+  }
+  .msg.user .bubble {
+    background: var(--navy); color: #fff;
+    border-radius: 16px 4px 16px 16px;
+  }
+  .bubble strong { font-weight: 600; }
+  .time { font-size: 11px; color: var(--muted); margin-top: 3px; padding: 0 4px; }
+
+  .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .typing span {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--muted);
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .typing span { animation: none; opacity: .6; }
+    .messages { scroll-behavior: auto; }
+  }
+
+  /* Quick replies: một hàng cuộn ngang */
+  .chips {
+    flex: 0 0 auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+  .chips.hide { display: none; }
+  .chip {
+    width: 100%;
+    background: var(--navy-soft); color: var(--navy);
+    border: 1px solid transparent; border-radius: 12px;
+    padding: 0 6px; min-height: 40px;
+    font: 500 13.5px/1.2 'Be Vietnam Pro', sans-serif;
+    text-align: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-color-scheme: dark) { .chip { color: #cfe3f3; } }
+  .chip:active { background: var(--navy); color: #fff; }
+
+  /* Input */
+  .composer {
+    flex: 0 0 auto;
+    display: flex; gap: 8px; align-items: center;
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+  .composer input {
+    flex: 1; min-width: 0;
+    height: 46px; padding: 0 16px;
+    font: 400 16px 'Be Vietnam Pro', sans-serif; /* 16px để iOS không tự phóng to */
+    color: var(--text);
+    background: var(--chat-bg);
+    border: 1px solid var(--line); border-radius: 23px;
+    outline: none;
+  }
+  .composer input:focus { border-color: var(--navy); }
+  .composer input::placeholder { color: var(--muted); }
+  .send {
+    flex: 0 0 auto; width: 46px; height: 46px;
+    border: 0; border-radius: 50%;
+    background: var(--navy); color: #fff;
+    display: grid; place-items: center; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .send svg { width: 20px; height: 20px; }
+  .send:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .note {
+    flex: 0 0 auto; text-align: center;
+    font-size: 11px; color: var(--muted);
+    padding: 2px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--card);
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="avatar" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>
+    </div>
+    <div>
+      <h1>Trợ lý Một Cửa<br />Phường Cao Lãnh</h1>
+      <div class="status"><i></i>Đang hoạt động</div>
+    </div>
+  </header>
+
+  <div class="messages" id="messages" aria-live="polite"></div>
+
+  <nav class="chips" aria-label="Câu hỏi nhanh">
+    <button class="chip" data-q="Thủ tục đăng ký khai sinh">Khai sinh</button>
+    <button class="chip" data-q="Thủ tục đăng ký kết hôn">Kết hôn</button>
+    <button class="chip" data-q="Thủ tục đăng ký thường trú">Thường trú</button>
+    <button class="chip" data-q="Thủ tục đăng ký tạm trú">Tạm trú</button>
+    <button class="chip" data-q="Thủ tục cấp phép xây dựng">Xây dựng</button>
+    <button class="chip" data-q="Thủ tục chứng thực bản sao">Chứng thực</button>
+    <button class="chip" data-q="Thủ tục xác nhận hộ nghèo, cận nghèo">Hộ nghèo</button>
+    <button class="chip" data-q="Thủ tục đăng ký khai tử">Khai tử</button>
+    <button class="chip" data-q="Địa chỉ, số điện thoại và giờ làm việc của Bộ phận Một cửa">Liên hệ</button>
+  </nav>
+
+  <form class="composer" id="form" autocomplete="off">
+    <input id="input" type="text" enterkeyhint="send" placeholder="Nhập câu hỏi về thủ tục..." aria-label="Câu hỏi của bạn" maxlength="300" />
+    <button class="send" id="send" type="submit" aria-label="Gửi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </button>
+  </form>
+  <div class="note">Trợ lý tự động. Vui lòng xác nhận với cán bộ trước khi thực hiện.</div>
+</main>
+
+<script>
+  // Địa chỉ Cloudflare Worker của bạn (xem hướng dẫn). Không đặt API key ở đây.
+  const WORKER_URL = "https://chatbot-motcua.chanhnguyensadecai.workers.dev";
+
+  const $messages = document.getElementById("messages");
+  const $form = document.getElementById("form");
+  const $input = document.getElementById("input");
+  const $send = document.getElementById("send");
+  let history = [];
+  let busy = false;
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  // Hiển thị **đậm** và gạch đầu dòng, an toàn (đã escape HTML)
+  function format(s) {
+    return escapeHtml(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/^\s*[-*]\s+/gm, "• ");
+  }
+  function timeNow() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function scrollDown() {
+    $messages.scrollTop = $messages.scrollHeight;
+  }
+  function addMessage(text, who) {
+    const el = document.createElement("div");
+    el.className = "msg " + who;
+    el.innerHTML = '<div class="bubble"></div><div class="time">' + timeNow() + "</div>";
+    el.querySelector(".bubble").innerHTML = who === "bot" ? format(text) : escapeHtml(text);
+    $messages.appendChild(el);
+    scrollDown();
+    return el;
+  }
+  function addTyping() {
+    const el = document.createElement("div");
+    el.className = "msg bot";
+    el.innerHTML = '<div class="bubble"><span class="typing" aria-label="Đang soạn"><span></span><span></span><span></span></span></div>';
+    $messages.appendChild(el);
+    scrollDown();
+    return el;
+  }
+  function setBusy(v) {
+    busy = v;
+    $send.disabled = v;
+    $input.readOnly = v; // readOnly để bàn phím điện thoại không bị đóng
+  }
+
+  async function ask(text) {
+    if (busy || !text) return;
+    addMessage(text, "user");
+    history.push({ role: "user", content: text });
+    history = history.slice(-10);
+    setBusy(true);
+    const typing = addTyping();
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+        signal: ctrl.signal
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const reply = (data.reply || "").trim();
+      if (!reply) throw new Error("empty");
+      typing.remove();
+      addMessage(reply, "bot");
+      history.push({ role: "assistant", content: reply });
+    } catch (e) {
+      typing.remove();
+      history.pop(); // bỏ câu hỏi lỗi để lần gửi lại không bị trùng
+      addMessage("Kết nối tạm thời gián đoạn. Anh/chị vui lòng thử lại hoặc gọi 0277.3851.999 để được hỗ trợ.", "bot");
+    } finally {
+      clearTimeout(timer);
+      setBusy(false);
+    }
+  }
+
+  $form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const text = $input.value.trim();
+    if (!text) return;
+    $input.value = "";
+    ask(text);
+  });
+  document.querySelectorAll(".chip").forEach(function (b) {
+    b.addEventListener("click", function () { ask(b.dataset.q); });
+  });
+
+  // Trên điện thoại: ẩn các nút nhanh khi đang gõ để khung chat đủ chỗ
+  const $chips = document.querySelector(".chips");
+  const small = window.matchMedia("(max-width: 600px)");
+  $input.addEventListener("focus", function () { if (small.matches) $chips.classList.add("hide"); });
+  $input.addEventListener("blur", function () { $chips.classList.remove("hide"); });
+
+  // Khi bàn phím mở/đóng trên điện thoại, giữ tin nhắn cuối trong tầm nhìn
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", scrollDown);
+  }
+
+  addMessage("Xin chào anh/chị! Tôi là Trợ lý Một Cửa Phường Cao Lãnh. Tôi có thể giúp tra cứu 8 thủ tục hành chính phổ biến, giờ làm việc và nơi tiếp nhận hồ sơ. Anh/chị chọn nhanh bên dưới hoặc nhập câu hỏi nhé.", "bot");
+</script>
+</body>
+</html>
