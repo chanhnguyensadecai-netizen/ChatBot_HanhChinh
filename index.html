@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0f3d5e" />
-<title>Trợ lý Một Cửa - Phường Cao Lãnh</title>
+<title>Trợ lý Một Cửa - Xã Tân Dương</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -119,19 +119,21 @@
   /* Quick replies: một hàng cuộn ngang */
   .chips {
     flex: 0 0 auto;
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    display: flex; gap: 8px;
     padding: 10px 12px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     border-top: 1px solid var(--line);
     background: var(--card);
   }
-  .chips.hide { display: none; }
+  .chips::-webkit-scrollbar { display: none; }
   .chip {
-    width: 100%;
+    flex: 0 0 auto;
     background: var(--navy-soft); color: var(--navy);
-    border: 1px solid transparent; border-radius: 12px;
-    padding: 0 6px; min-height: 40px;
-    font: 500 13.5px/1.2 'Be Vietnam Pro', sans-serif;
-    text-align: center; cursor: pointer;
+    border: 1px solid transparent; border-radius: 999px;
+    padding: 9px 14px; min-height: 40px;
+    font: 500 13.5px/1 'Be Vietnam Pro', sans-serif;
+    white-space: nowrap; cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
   @media (prefers-color-scheme: dark) { .chip { color: #cfe3f3; } }
@@ -182,7 +184,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>
     </div>
     <div>
-      <h1>Trợ lý Một Cửa<br />Phường Cao Lãnh</h1>
+      <h1>Trợ lý Một Cửa<br />Xã Tân Dương</h1>
       <div class="status"><i></i>Đang hoạt động</div>
     </div>
   </header>
@@ -305,18 +307,12 @@
     b.addEventListener("click", function () { ask(b.dataset.q); });
   });
 
-  // Trên điện thoại: ẩn các nút nhanh khi đang gõ để khung chat đủ chỗ
-  const $chips = document.querySelector(".chips");
-  const small = window.matchMedia("(max-width: 600px)");
-  $input.addEventListener("focus", function () { if (small.matches) $chips.classList.add("hide"); });
-  $input.addEventListener("blur", function () { $chips.classList.remove("hide"); });
-
   // Khi bàn phím mở/đóng trên điện thoại, giữ tin nhắn cuối trong tầm nhìn
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", scrollDown);
   }
 
-  addMessage("Xin chào anh/chị! Tôi là Trợ lý Một Cửa Phường Cao Lãnh. Tôi có thể giúp tra cứu 8 thủ tục hành chính phổ biến, giờ làm việc và nơi tiếp nhận hồ sơ. Anh/chị chọn nhanh bên dưới hoặc nhập câu hỏi nhé.", "bot");
+  addMessage("Xin chào anh/chị! Tôi là Trợ lý Một Cửa Xã Tân Dương. Tôi có thể giúp tra cứu 8 thủ tục hành chính phổ biến, giờ làm việc và nơi tiếp nhận hồ sơ. Anh/chị chọn nhanh bên dưới hoặc nhập câu hỏi nhé.", "bot");
 </script>
 </body>
 </html>
