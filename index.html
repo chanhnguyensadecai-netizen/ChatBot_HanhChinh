@@ -61,19 +61,22 @@
   .header {
     flex: 0 0 auto;
     background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    padding: calc(9px + env(safe-area-inset-top, 0px)) 14px 9px;
     display: flex; align-items: center; gap: 12px;
     border-bottom: 3px solid var(--gold);
   }
   .avatar {
-    width: 40px; height: 40px; flex: 0 0 auto;
+    width: 36px; height: 36px; flex: 0 0 auto;
     background: #fff; color: var(--navy);
     border-radius: 50%;
     display: grid; place-items: center;
   }
-  .avatar svg { width: 22px; height: 22px; }
-  .header h1 { font-size: 15px; font-weight: 600; line-height: 1.25; }
-  .status { font-size: 12px; color: #cfe1ff; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+  .avatar svg { width: 20px; height: 20px; }
+  .header h1 {
+    font-size: clamp(11.5px, 3.5vw, 14px); font-weight: 600; line-height: 1.3;
+    text-transform: uppercase; letter-spacing: .02em; white-space: nowrap;
+  }
+  .status { font-size: 11px; color: #cfe1ff; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
   .status i { width: 7px; height: 7px; border-radius: 50%; background: #2ee6b6; display: inline-block; }
 
   /* Messages */
@@ -103,21 +106,13 @@
     border-radius: 16px 4px 16px 16px;
   }
   .bubble strong { font-weight: 600; }
-  .msg.bot .bubble.has-topic { border-left: 4px solid var(--c); }
-  .topic {
-    display: flex; align-items: center; gap: 9px;
-    margin-bottom: 8px; padding-bottom: 8px;
-    border-bottom: 1px solid var(--line);
-  }
-  .topic .ico {
-    width: 32px; height: 32px; flex: 0 0 auto; border-radius: 50%;
+  .msg.user .bubble.has-topic { display: flex; align-items: center; gap: 9px; padding-left: 8px; }
+  .qico {
+    width: 28px; height: 28px; flex: 0 0 auto; border-radius: 50%;
     display: grid; place-items: center;
-    background: var(--navy-soft);
-    background: color-mix(in srgb, var(--c) 18%, transparent);
-    color: var(--c);
+    background: #fff; color: var(--c);
   }
-  .topic .ico svg { width: 18px; height: 18px; stroke-width: 2.2; }
-  .topic b { font-size: 14px; font-weight: 600; color: var(--c); }
+  .qico svg { width: 16px; height: 16px; stroke-width: 2.3; }
   .time { font-size: 11px; color: var(--muted); margin-top: 3px; padding: 0 4px; }
 
   .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
@@ -192,9 +187,10 @@
 
   .note {
     flex: 0 0 auto; text-align: center;
-    font-size: 11px; color: var(--muted);
-    padding: 2px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-    background: var(--card);
+    font-size: 11px; color: #d6e6ff;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    border-top: 3px solid var(--gold);
   }
 </style>
 </head>
@@ -205,7 +201,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg>
     </div>
     <div>
-      <h1>Trợ lý Một Cửa<br />Xã Tân Dương</h1>
+      <h1>Trợ lý Một Cửa Xã Tân Dương</h1>
       <div class="status"><i></i>Đang hoạt động</div>
     </div>
   </header>
@@ -284,27 +280,28 @@
     }
     return null;
   }
-  function topicHtml(key) {
-    const b = chipByTopic[key];
-    if (!b) return "";
-    return '<div class="topic"><span class="ico">' + b.querySelector("svg").outerHTML +
-      "</span><b>" + escapeHtml(b.textContent.trim()) + "</b></div>";
-  }
-  function addMessage(text, who, topic) {
+  function addMessage(text, who, topic, noScroll) {
     const el = document.createElement("div");
     el.className = "msg " + who;
     el.innerHTML = '<div class="bubble"></div><div class="time">' + timeNow() + "</div>";
     const bubble = el.querySelector(".bubble");
-    if (who === "bot" && topic && chipByTopic[topic]) {
+    if (who === "user" && topic && chipByTopic[topic]) {
+      // Icon màu đặt trước câu hỏi của người dùng
       bubble.classList.add("has-topic");
       bubble.style.setProperty("--c", chipByTopic[topic].style.getPropertyValue("--c"));
-      bubble.innerHTML = topicHtml(topic) + format(text);
+      bubble.innerHTML = '<span class="qico">' + chipByTopic[topic].querySelector("svg").outerHTML +
+        "</span><span>" + escapeHtml(text) + "</span>";
     } else {
       bubble.innerHTML = who === "bot" ? format(text) : escapeHtml(text);
     }
     $messages.appendChild(el);
-    scrollDown();
+    if (!noScroll) scrollDown();
     return el;
+  }
+  // Câu trả lời hiện từ đầu đoạn (không nhảy xuống cuối)
+  function scrollToStart(el) {
+    const top = el.getBoundingClientRect().top - $messages.getBoundingClientRect().top + $messages.scrollTop - 8;
+    $messages.scrollTop = Math.max(0, top);
   }
   function addTyping() {
     const el = document.createElement("div");
@@ -323,7 +320,7 @@
   async function ask(text, topic) {
     if (busy || !text) return;
     topic = topic || detectTopic(text);
-    addMessage(text, "user");
+    addMessage(text, "user", topic);
     history.push({ role: "user", content: text });
     history = history.slice(-10);
     setBusy(true);
@@ -343,7 +340,8 @@
       const reply = (data.reply || "").trim();
       if (!reply) throw new Error("empty");
       typing.remove();
-      addMessage(reply, "bot", topic);
+      const botEl = addMessage(reply, "bot", null, true);
+      scrollToStart(botEl);
       history.push({ role: "assistant", content: reply });
     } catch (e) {
       typing.remove();
