@@ -107,6 +107,13 @@
   }
   .bubble strong { font-weight: 600; }
   .msg.user .bubble.has-topic { display: flex; align-items: center; gap: 9px; padding-left: 8px; }
+  .msg.bot .bubble.has-topic { overflow: hidden; }
+  .answer-title {
+    margin: -10px -13px 10px; padding: 9px 13px;
+    display: flex; align-items: center; gap: 9px;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff; font-size: 14px; font-weight: 600; line-height: 1.3;
+  }
   .qico {
     width: 28px; height: 28px; flex: 0 0 auto; border-radius: 50%;
     display: grid; place-items: center;
@@ -280,25 +287,6 @@
     }
     return null;
   }
-  function addMessage(text, who, topic, noScroll) {
-    const el = document.createElement("div");
-    el.className = "msg " + who;
-    el.innerHTML = '<div class="bubble"></div><div class="time">' + timeNow() + "</div>";
-    const bubble = el.querySelector(".bubble");
-    if (who === "user" && topic && chipByTopic[topic]) {
-      // Icon màu đặt trước câu hỏi của người dùng
-      bubble.classList.add("has-topic");
-      bubble.style.setProperty("--c", chipByTopic[topic].style.getPropertyValue("--c"));
-      bubble.innerHTML = '<span class="qico">' + chipByTopic[topic].querySelector("svg").outerHTML +
-        "</span><span>" + escapeHtml(text) + "</span>";
-    } else {
-      bubble.innerHTML = who === "bot" ? format(text) : escapeHtml(text);
-    }
-    $messages.appendChild(el);
-    if (!noScroll) scrollDown();
-    return el;
-  }
-  // Đảm bảo câu trả lời luôn có tên thủ tục ở dòng đầu (in đậm)
   const TITLES = {
     khaisinh: "Thủ tục đăng ký khai sinh",
     kethon: "Thủ tục đăng ký kết hôn",
@@ -310,19 +298,31 @@
     khaitu: "Thủ tục đăng ký khai tử",
     lienhe: "Thông tin liên hệ"
   };
-  function withTitle(reply, topic) {
-    if (!topic || !TITLES[topic]) return reply;
-    const nl = reply.indexOf("\n");
-    const first = nl === -1 ? reply : reply.slice(0, nl);
-    const rest = nl === -1 ? "" : reply.slice(nl);
-    const words = KEYWORDS.filter(function (k) { return k[0] === topic; })[0][1];
-    const hasName = words.some(function (w) { return plain(first).indexOf(w) !== -1; });
-    if (hasName) {
-      // Dòng đầu đã nêu tên thủ tục: chỉ in đậm lên
-      return first.indexOf("**") === 0 ? reply : "**" + first.trim() + "**" + rest;
+  function addMessage(text, who, topic, noScroll) {
+    const el = document.createElement("div");
+    el.className = "msg " + who;
+    el.innerHTML = '<div class="bubble"></div><div class="time">' + timeNow() + "</div>";
+    const bubble = el.querySelector(".bubble");
+    if (who === "user" && topic && chipByTopic[topic]) {
+      // Icon màu đặt trước câu hỏi của người dùng
+      bubble.classList.add("has-topic");
+      bubble.style.setProperty("--c", chipByTopic[topic].style.getPropertyValue("--c"));
+      bubble.innerHTML = '<span class="qico">' + chipByTopic[topic].querySelector("svg").outerHTML +
+        "</span><span>" + escapeHtml(text) + "</span>";
+    } else if (who === "bot" && topic && chipByTopic[topic]) {
+      // Khung trả lời có thanh tiêu đề xanh dương: icon + tên thủ tục
+      bubble.classList.add("has-topic");
+      bubble.style.setProperty("--c", chipByTopic[topic].style.getPropertyValue("--c"));
+      bubble.innerHTML = '<div class="answer-title"><span class="qico">' + chipByTopic[topic].querySelector("svg").outerHTML +
+        "</span><span>" + escapeHtml(TITLES[topic] || chipByTopic[topic].textContent.trim()) + "</span></div>" + format(text);
+    } else {
+      bubble.innerHTML = who === "bot" ? format(text) : escapeHtml(text);
     }
-    return "**" + TITLES[topic] + "**\n" + reply;
+    $messages.appendChild(el);
+    if (!noScroll) scrollDown();
+    return el;
   }
+  // Tên đầy đủ của từng thủ tục (hiện trên thanh tiêu đề khung trả lời)
   // Câu trả lời hiện từ đầu đoạn (không nhảy xuống cuối)
   function scrollToStart(el) {
     const top = el.getBoundingClientRect().top - $messages.getBoundingClientRect().top + $messages.scrollTop - 8;
@@ -365,7 +365,7 @@
       const reply = (data.reply || "").trim();
       if (!reply) throw new Error("empty");
       typing.remove();
-      const botEl = addMessage(withTitle(reply, topic), "bot", null, true);
+      const botEl = addMessage(reply, "bot", topic, true);
       scrollToStart(botEl);
       history.push({ role: "assistant", content: reply });
     } catch (e) {
