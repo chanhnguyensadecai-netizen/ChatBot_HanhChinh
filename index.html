@@ -298,6 +298,31 @@
     if (!noScroll) scrollDown();
     return el;
   }
+  // Đảm bảo câu trả lời luôn có tên thủ tục ở dòng đầu (in đậm)
+  const TITLES = {
+    khaisinh: "Thủ tục đăng ký khai sinh",
+    kethon: "Thủ tục đăng ký kết hôn",
+    thuongtru: "Thủ tục đăng ký thường trú",
+    tamtru: "Thủ tục đăng ký tạm trú",
+    xaydung: "Thủ tục cấp phép xây dựng",
+    chungthuc: "Thủ tục chứng thực bản sao",
+    honngheo: "Thủ tục xác nhận hộ nghèo, cận nghèo",
+    khaitu: "Thủ tục đăng ký khai tử",
+    lienhe: "Thông tin liên hệ"
+  };
+  function withTitle(reply, topic) {
+    if (!topic || !TITLES[topic]) return reply;
+    const nl = reply.indexOf("\n");
+    const first = nl === -1 ? reply : reply.slice(0, nl);
+    const rest = nl === -1 ? "" : reply.slice(nl);
+    const words = KEYWORDS.filter(function (k) { return k[0] === topic; })[0][1];
+    const hasName = words.some(function (w) { return plain(first).indexOf(w) !== -1; });
+    if (hasName) {
+      // Dòng đầu đã nêu tên thủ tục: chỉ in đậm lên
+      return first.indexOf("**") === 0 ? reply : "**" + first.trim() + "**" + rest;
+    }
+    return "**" + TITLES[topic] + "**\n" + reply;
+  }
   // Câu trả lời hiện từ đầu đoạn (không nhảy xuống cuối)
   function scrollToStart(el) {
     const top = el.getBoundingClientRect().top - $messages.getBoundingClientRect().top + $messages.scrollTop - 8;
@@ -340,7 +365,7 @@
       const reply = (data.reply || "").trim();
       if (!reply) throw new Error("empty");
       typing.remove();
-      const botEl = addMessage(reply, "bot", null, true);
+      const botEl = addMessage(withTitle(reply, topic), "bot", null, true);
       scrollToStart(botEl);
       history.push({ role: "assistant", content: reply });
     } catch (e) {
