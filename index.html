@@ -321,7 +321,7 @@
     return el;
   }
   // Tên đầy đủ của từng thủ tục (hiện trên thanh tiêu đề khung trả lời)
-  // Câu trả lời hiện từ đầu đoạn (không nhảy xuống cuối)
+  // Hiện từ đầu khung câu hỏi, câu trả lời nằm ngay bên dưới (không nhảy xuống cuối)
   function scrollToStart(el) {
     const top = el.getBoundingClientRect().top - $messages.getBoundingClientRect().top + $messages.scrollTop - 8;
     $messages.scrollTop = Math.max(0, top);
@@ -343,7 +343,7 @@
   async function ask(text, topic) {
     if (busy || !text) return;
     topic = topic || detectTopic(text);
-    addMessage(text, "user", topic);
+    const userEl = addMessage(text, "user", topic);
     history.push({ role: "user", content: text });
     history = history.slice(-10);
     setBusy(true);
@@ -364,7 +364,8 @@
       if (!reply) throw new Error("empty");
       typing.remove();
       const botEl = addMessage(reply, "bot", topic, true);
-      scrollToStart(botEl);
+      // Cuộn về khung câu hỏi (icon + tên thủ tục) để thấy luôn cả câu hỏi lẫn đầu câu trả lời
+      scrollToStart(userEl);
       history.push({ role: "assistant", content: reply });
     } catch (e) {
       typing.remove();
